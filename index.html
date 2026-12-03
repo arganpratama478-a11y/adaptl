@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaPrediksi - Master Togel AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--text);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .control-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        select {
+            flex: 1;
+            padding: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--bg);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .number-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            padding: 0.75rem;
+            text-align: center;
+            border-radius: 0.25rem;
+            transition: all 0.1s;
+        }
+
+        .number-box.twin {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--primary);
+            color: #fff;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .number-box.twin::after {
+            content: 'TWIN';
+            display: block;
+            font-size: 0.6rem;
+            color: var(--primary);
+            margin-top: 0.25rem;
+        }
+
+        .premium-cta {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid var(--primary);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .premium-cta h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .premium-cta p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Modal Premium */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            transform: none;
+        }
+
+        .qris-box {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+            display: inline-block;
+        }
+
+        .qris-box img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Mega<span>Prediksi</span></div>
+        <div style="font-size: 0.9rem; color: var(--text-muted);">AI Engine v2.0</div>
+    </header>
+
+    <main>
+        <div class="hero">
+            <h1>Bongkar Pola Angka Pasaran</h1>
+            <p>Gunakan algoritma prediksi pintar kami untuk melihat peluang angka keluar dan Twin hari ini. Akurasi data real-time.</p>
+        </div>
+
+        <div class="container">
+            <div class="control-group">
+                <select id="pasaran">
+                    <option value="hk-pools">Hongkong Pools</option>
+                    <option value="hk-lotto">Hongkong Lotto</option>
+                    <option value="sg-pools">Singapura Pools</option>
+                    <option value="sdy-pools">Sydney Pools</option>
+                    <option value="sdy-lotto">Sydney Lotto</option>
+                </select>
+                <button onclick="generateNumbers()">Generate AI</button>
+            </div>
+
+            <div class="numbers-grid" id="angka-container">
+                <!-- Angka akan muncul di sini -->
+            </div>
+
+            <div class="premium-cta">
+                <div>
+                    <h3>Akses Angka 4D & Colok Bebas</h3>
+                    <p>Dapatkan prediksi tingkat tinggi yang dikunci khusus untuk member premium.</p>
+                </div>
+                <button onclick="openModal()">Buka Premium - Rp 57.000</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="footer">
+        &copy; 2026 MegaPrediksi. Angka hanya simulasi algoritma acak. Bermain judi menimbulkan risiko finansial.
+    </div>
+
+    <!-- Modal QRIS -->
+    <div class="modal" id="premiumModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2 style="margin-bottom: 1rem;">Akses Premium</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Scan QRIS di bawah ini untuk membuka ribuan kombinasi angka presisi.</p>
+            
+            <div class="qris-box">
+                <!-- Placeholder QRIS acak -->
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PREMIUM_MEGAPREDIKSI_57K" alt="QRIS">
+            </div>
+            
+            <div class="price">Rp 57.000</div>
+            
+            <button style="width: 100%;" onclick="alert('Silakan selesaikan pembayaran QRIS, sistem akan otomatis membuka kunci.')">Bayar Sekarang</button>
+        </div>
+    </div>
+
+    <script>
+        // Data dummy untuk simulasi
+        const totalNumbers = 150; 
+
+        function generateNumbers() {
+            const container = document.getElementById('angka-container');
+            container.innerHTML = ''; // Kosongkan container
+
+            // Generate 150 angka acak dari 0000 sampai 9999
+            for (let i = 0; i < totalNumbers; i++) {
+                // Bikin angka 4 digit dengan leading zeros
+                let numStr = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+                
+                // Logika Twin: Jika digit pertama = kedua ATAU ketiga = keempat
+                // Atau angka kembar semua (misal 1122, 5566)
+                let isTwin = (numStr[0] === numStr[1]) || (numStr[2] === numStr[3]) || 
+                             (numStr[0] === numStr[2] && numStr[1] === numStr[3]);
+                
+                const box = document.createElement('div');
+                box.className = `number-box ${isTwin ? 'twin' : ''}`;
+                box.textContent = numStr;
+                
+                container.appendChild(box);
+            }
+        }
+
+        // Fungsi Modal
+        function openModal() {
+            document.getElementById('premiumModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('premiumModal').style.display = 'none';
+        }
+
+        // Efek ganti angka tiap detik (opsional, bikin kerasa "AI")
+        let autoInterval;
+        function startAutoGenerate() {
+            autoInterval = setInterval(() => {
+                const boxes = document.querySelectorAll('.number-box');
+                // Update 5 angka acak tiap detik biar keliatan dinamis
+                for(let i=0; i<5; i++) {
+                    if(boxes.length > 0) {
+                        let randomIndex = Math.floor(Math.random() * boxes.length);
+                        let newNum = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+                        let isTwin = (newNum[0] === newNum[1]) || (newNum[2] === newNum[3]);
+                        boxes[randomIndex].textContent = newNum;
+                        boxes[randomIndex].className = `number-box ${isTwin ? 'twin' : ''}`;
+                    }
+                }
+            }, 1000);
+        }
+
+        // Initialize saat halaman dibuka
+        window.onload = () => {
+            generateNumbers();
+            startAutoGenerate();
+        };
+
+        // Tutup modal kalau klik di luar area modal
+        window.onclick = function(event) {
+            const modal = document.getElementById('premiumModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
