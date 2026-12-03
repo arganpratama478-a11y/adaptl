@@ -433,7 +433,7 @@
             div.innerHTML = `<span>[${new Date().toLocaleTimeString()}]</span> ${randomLog}`;
             
             feed.prepend(div);
-         if (feed.childNodes.length > 5) feed.removeChild(feed.lastChild);
+            if (feed.childNodes.length > 5) feed.removeChild(feed.lastChild);
         }
 
         // --- 4. Clock & Modal ---
