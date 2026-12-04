@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuantumStat | Stochastic Analysis Engine</title>
-    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>QuantumStat | Dark Analytics Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg: #f8fafc; /* Background terang ala lab */
-            --card: #ffffff;
-            --primary: #1e3a8a; /* Biru navy akademik */
-            --secondary: #64748b;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --accent: #0ea5e9;
+            --bg: #050507;
+            --card: rgba(24, 24, 27, 0.85); /* Transparan dikit biar bg keliatan */
+            --primary: #10b981; /* Emerald */
+            --gold: #fbbf24;    /* Gold Accent */
+            --secondary: #71717a;
+            --text: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.1);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -27,85 +27,147 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            /* Background Image dengan Overlay Gelap */
+            background-image: 
+                linear-gradient(to bottom, rgba(5, 5, 7, 0.85), rgba(5, 5, 7, 0.95)),
+                url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-blend-mode: overlay;
+        }
+
+        /* Animasi Grid Glow */
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
         }
 
         header {
-            background: var(--card);
+            background: rgba(5, 5, 7, 0.6);
+            backdrop-filter: blur(15px);
             padding: 1rem 3rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border);
             position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
         }
 
         .logo { 
-            font-family: 'Merriweather', serif; 
+            font-family: 'Cinzel', serif; 
             font-weight: 700; 
-            font-size: 1.5rem; 
-            color: var(--primary); 
+            font-size: 1.4rem; 
+            color: var(--text); 
             display: flex;
             align-items: center;
             gap: 10px;
+            letter-spacing: 1px;
         }
         
-        .logo::before {
-            content: 'Σ'; /* Simbol Sigma */
-            font-size: 1.8rem;
-        }
+        .logo span { color: var(--gold); text-shadow: 0 0 10px rgba(251, 191, 36, 0.4); }
 
         .status { 
             font-family: 'JetBrains Mono', monospace; 
-            font-size: 0.8rem; 
-            color: var(--secondary); 
+            font-size: 0.75rem; 
+            color: var(--primary); 
             display: flex;
             align-items: center;
             gap: 8px;
+            text-transform: uppercase;
         }
-        .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; }
+        .status-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 15px var(--primary); animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
 
         main { 
             flex: 1; 
             display: flex; 
             flex-direction: column; 
             align-items: center; 
-            padding: 3rem 2rem; 
+            padding: 4rem 2rem; 
             width: 100%; 
-            max-width: 1200px; 
+            max-width: 1300px; 
             margin: 0 auto; 
+            z-index: 10;
         }
 
-        .hero { text-align: center; margin-bottom: 3rem; max-width: 800px; }
-        .hero h1 { font-family: 'Merriweather', serif; font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem; }
-        .hero p { color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; }
+        /* Scroll Reveal Class */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero { text-align: center; margin-bottom: 4rem; max-width: 800px; }
+        .hero h1 { font-family: 'Cinzel', serif; font-size: 2.8rem; color: var(--text); margin-bottom: 1rem; letter-spacing: 2px; text-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+        .hero h1 span { color: var(--gold); text-shadow: 0 0 20px rgba(251, 191, 36, 0.4); }
+        .hero p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
         
-        /* Rumus Matematika */
         .formula-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            padding: 1rem 2rem;
-            border-radius: 0.5rem;
-            margin-top: 1.5rem;
+            margin-top: 2rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             color: var(--primary);
+            background: rgba(24, 24, 27, 0.8);
+            padding: 1rem 2rem;
             display: inline-block;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+            backdrop-filter: blur(10px);
         }
 
         .dashboard {
             display: grid;
-            grid-template-columns: 1fr 400px;
+            grid-template-columns: 1fr 380px;
             gap: 2rem;
             width: 100%;
         }
 
         .panel {
             background: var(--card);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
-            border-radius: 0.75rem;
+            border-radius: 12px;
             padding: 2rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .panel:hover {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Ornamen garis emerald di panel */
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--primary), transparent);
         }
 
         .panel-header { 
@@ -116,78 +178,127 @@
             border-bottom: 1px solid var(--border); 
             padding-bottom: 1rem; 
         }
-        .panel-header h2 { font-family: 'Merriweather', serif; font-size: 1.2rem; color: var(--primary); }
+        .panel-header h2 { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 1px; }
 
         .controls-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
+            gap: 1.2rem;
             margin-bottom: 2rem;
         }
 
         .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
-        .input-group label { font-size: 0.85rem; font-weight: 600; color: var(--secondary); }
+        .input-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
         
         select, button { 
-            padding: 0.8rem; 
-            border-radius: 0.4rem; 
+            padding: 0.9rem; 
+            border-radius: 6px; 
             font-family: 'Inter', sans-serif; 
             font-size: 0.9rem; 
             border: 1px solid var(--border); 
             outline: none;
-            background: #f1f5f9;
+            background: rgba(5, 5, 7, 0.8);
             color: var(--text);
+            transition: all 0.3s;
         }
+
+        select:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
         
         .btn-primary { 
-            background: var(--primary); 
+            background: linear-gradient(135deg, #065f46, #10b981); 
             color: #fff; 
-            font-weight: 600; 
+            font-weight: 700; 
             border: none; 
             cursor: pointer;
             grid-column: span 2;
-            transition: background 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            position: relative;
+            overflow: hidden;
         }
-        .btn-primary:hover { background: #152c6b; }
-        .btn-primary:disabled { background: var(--secondary); cursor: not-allowed; }
+        
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+        .btn-primary:hover::after { opacity: 1; left: 100%; }
+        .btn-primary:hover { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 0 25px rgba(16, 185, 129, 0.5); }
+        .btn-primary:disabled { background: #27272a; color: #71717a; cursor: not-allowed; box-shadow: none; }
 
         .result-container {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 2rem;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            padding: 2.5rem;
             text-align: center;
-            min-height: 250px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
         }
 
-        .result-label { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .result-label { font-size: 0.8rem; color: var(--primary); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 3px; font-family: 'JetBrains Mono'; text-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
         
         .numbers-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 
         .number-box {
-            background: var(--card); border: 2px solid var(--primary); color: var(--primary);
-            font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; padding: 1rem 1.5rem; border-radius: 0.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            background: rgba(24, 24, 27, 0.8); border: 1px solid var(--gold); color: var(--gold);
+            font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; padding: 1rem 1.5rem; border-radius: 6px;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .number-box.twin { border-color: var(--accent); color: var(--accent); }
-        .number-box.twin::after { content: 'PAIR'; display: block; font-size: 0.6rem; color: var(--accent); margin-top: 0.2rem; letter-spacing: 1px;}
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
 
-        .bbfs-text { font-family: 'JetBrains Mono', monospace; font-size: 2.5rem; font-weight: 700; color: var(--primary); letter-spacing: 5px; }
+        .number-box.twin { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .number-box.twin::after { content: 'PAIR'; display: block; font-size: 0.6rem; color: var(--primary); margin-top: 0.3rem; letter-spacing: 2px;}
+
+        .bbfs-text { font-family: 'JetBrains Mono', monospace; font-size: 3rem; font-weight: 700; color: var(--gold); letter-spacing: 12px; text-shadow: 0 0 20px rgba(251, 191, 36, 0.3); animation: popIn 0.5s;}
 
         /* Chart Container */
         .chart-container {
             margin-top: 2rem;
-            height: 250px;
+            height: 220px;
             width: 100%;
+            position: relative;
         }
 
         /* Premium */
         .premium-box {
-            background: #f1f5f9; border: 1px solid var(--primary); border-radius: 0.5rem; padding: 1.5rem; text-align: center; margin-top: 2rem;
+            background: linear-gradient(180deg, rgba(24,24,27,0.9), rgba(5,5,7,0.9)); 
+            border: 1px solid var(--gold); border-radius: 8px; padding: 1.5rem; text-align: center; margin-top: 2rem;
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.05);
+            position: relative;
+            overflow: hidden;
         }
-        .premium-box h3 { color: var(--primary); font-family: 'Merriweather', serif; margin-bottom: 0.5rem; }
-        .premium-box p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+        
+        /* Efek kilau premium */
+        .premium-box::before {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(251, 191, 36, 0.1), transparent);
+            transform: skewX(-20deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        .premium-box h3 { color: var(--gold); font-family: 'Cinzel', serif; margin-bottom: 0.5rem; font-size: 1.2rem; letter-spacing: 1px;}
+        .premium-box p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
 
         /* Responsive */
         @media screen and (max-width: 900px) {
@@ -197,40 +308,48 @@
             main { padding: 2rem 1rem; }
             header { padding: 1rem; flex-direction: column; gap: 0.5rem; }
             .hero h1 { font-size: 1.8rem; }
-            .formula-box { font-size: 1rem; padding: 0.8rem; }
+            .hero p { font-size: 0.9rem; }
+            .formula-box { font-size: 0.9rem; padding: 0.8rem; }
+            .panel { padding: 1.5rem; }
+            .number-box { font-size: 1.4rem; padding: 0.8rem 1rem; }
+            .bbfs-text { font-size: 2rem; letter-spacing: 8px; }
         }
 
         .footer {
             text-align: center;
             padding: 2rem;
-            color: var(--text-muted);
-            font-size: 0.8rem;
+            color: var(--secondary);
+            font-size: 0.75rem;
             border-top: 1px solid var(--border);
             margin-top: 3rem;
+            font-family: 'JetBrains Mono';
+            backdrop-filter: blur(10px);
+            background: rgba(5, 5, 7, 0.5);
         }
     </style>
 </head>
 <body>
+    <div class="bg-grid"></div>
 
     <header>
-        <div class="logo">QuantumStat</div>
-        <div class="status"><div class="status-dot"></div> Stochastic Engine Active</div>
+        <div class="logo">Quantum<span>Stat</span></div>
+        <div class="status"><div class="status-dot"></div> Neural Matrix Online</div>
     </header>
 
     <main>
-        <div class="hero">
-            <h1>Statistical Sequence Analysis</h1>
-            <p>Advanced computational model for analyzing historical random number distributions. Powered by Monte Carlo simulation and Bayesian inference.</p>
+        <div class="hero reveal">
+            <h1>Dark <span>Statistical</span> Analysis</h1>
+            <p>Advanced computational model for decoding historical random number distributions. Powered by Monte Carlo simulation and Bayesian inference.</p>
             <div class="formula-box">
                 P(A|B) = [P(B|A) * P(A)] / P(B)
             </div>
         </div>
 
         <div class="dashboard">
-            <div class="panel">
+            <div class="panel reveal">
                 <div class="panel-header">
                     <h2>Analysis Terminal</h2>
-                    <span style="font-family: 'JetBrains Mono'; font-size: 0.8rem; color: var(--text-muted);">LOCAL: <span id="clock"></span></span>
+                    <span style="font-family: 'JetBrains Mono'; font-size: 0.8rem; color: var(--text-muted);">SYS_TIME: <span id="clock"></span></span>
                 </div>
                 
                 <div class="controls-grid">
@@ -266,83 +385,120 @@
                 </div>
             </div>
 
-            <div class="panel">
+            <div class="panel reveal">
                 <div class="panel-header">
                     <h2>Data Metrics</h2>
                 </div>
                 
                 <div style="margin-bottom: 1.5rem;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-                        <span>Confidence Interval</span> <span id="conf-val">--</span>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; font-family: 'JetBrains Mono';">
+                        <span>Confidence Interval</span> <span id="conf-val" style="color: var(--primary);">--</span>
                     </div>
-                    <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
-                        <div id="conf-bar" style="height: 100%; background: var(--primary); width: 0%; transition: width 1s;"></div>
+                    <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);">
+                        <div id="conf-bar" style="height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary); width: 0%; transition: width 1s;"></div>
                     </div>
                 </div>
 
-                <div style="margin-bottom: 1.5rem;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-                        <span>Variance (σ²)</span> <span id="var-val">--</span>
+                <div style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; font-family: 'JetBrains Mono';">
+                        <span>Variance (σ²)</span> <span id="var-val" style="color: var(--gold);">--</span>
                     </div>
-                    <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
-                        <div id="var-bar" style="height: 100%; background: var(--accent); width: 0%; transition: width 1s;"></div>
+                    <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);">
+                        <div id="var-bar" style="height: 100%; background: var(--gold); box-shadow: 0 0 10px var(--gold); width: 0%; transition: width 1s;"></div>
                     </div>
                 </div>
 
                 <div class="premium-box">
-                    <h3>Unlock Full Dataset</h3>
+                    <h3>Unlock VIP Engine</h3>
                     <p>Get access to raw historical datasets and high-probability sequences.</p>
-                    <button class="btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.9rem;" onclick="document.getElementById('premiumModal').style.display='flex'">GET ACCESS</button>
+                    <button class="btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.85rem;" onclick="document.getElementById('premiumModal').style.display='flex'">REQUEST ACCESS</button>
                 </div>
             </div>
         </div>
     </main>
 
     <div class="footer">
-        <p><strong>Disclaimer:</strong> This tool utilizes stochastic algorithms for educational and statistical analysis purposes. It does not predict future outcomes. Gamble responsibly.</p>
+        <p><strong>DISCLAIMER:</strong> This tool utilizes stochastic algorithms for educational and statistical analysis purposes. It does not predict future outcomes.</p>
         <p>&copy; 2026 QuantumStat Analytics.</p>
     </div>
 
-    <!-- Modal (Bisa lu ganti pake QRIS asli lu nanti) -->
-    <div class="modal" id="premiumModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
-        <div style="background:#fff; padding:2rem; border-radius:0.5rem; text-align:center; max-width:400px; width:90%;">
-            <h2 style="font-family:'Merriweather'; color:var(--primary); margin-bottom:1rem;">Premium Access</h2>
-            <div style="background:#f8fafc; padding:1rem; border-radius:0.5rem; margin-bottom:1rem;">
+    <!-- Modal -->
+    <div class="modal" id="premiumModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:var(--card); border: 1px solid var(--gold); padding:2.5rem; border-radius:12px; text-align:center; max-width:400px; width:90%; box-shadow: 0 0 50px rgba(251, 191, 36, 0.15);">
+            <h2 style="font-family:'Cinzel'; color:var(--gold); margin-bottom:1rem; letter-spacing:1px;">VIP Access</h2>
+            <div style="background:#fff; padding:1rem; border-radius:8px; margin-bottom:1.5rem; display:inline-block;">
                 <!-- GANTI SRC INI SAMA GAMBAR QRIS LU -->
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=MEGAPREDIKSI_VIP_QRIS" style="width:200px; height:200px;" alt="QRIS">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=QUANTUMSTAT_VIP" style="width:200px; height:200px;" alt="QRIS">
             </div>
-            <p style="color:var(--text-muted); margin-bottom:1rem;">Scan to unlock full statistical data.</p>
-            <button class="btn-primary" style="width:100%; padding:0.8rem;" onclick="alert('System verifying payment...')">VERIFY PAYMENT</button>
-            <button style="background:none; border:none; color:var(--secondary); margin-top:1rem; cursor:pointer; text-decoration:underline;" onclick="document.getElementById('premiumModal').style.display='none'">Close</button>
+            <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:0.9rem;">Scan to unlock full statistical data.</p>
+            <button class="btn-primary" style="width:100%; padding:1rem;" onclick="alert('System verifying payment...')">VERIFY PAYMENT</button>
+            <button style="background:none; border:none; color:var(--secondary); margin-top:1.5rem; cursor:pointer; text-decoration:underline; font-size:0.85rem;" onclick="document.getElementById('premiumModal').style.display='none'">Close</button>
         </div>
     </div>
 
     <script>
-        // --- 1. Chart.js Setup ---
+        // --- 1. Scroll Reveal Animation ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100; // Muncul saat 100px dari bawah layar
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Trigger saat load
+
+        // --- 2. Chart.js Setup (Dark Theme with Glow) ---
         const ctx = document.getElementById('statChart').getContext('2d');
+        // Gradient untuk garis
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.5)');
+        gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
         let statChart = new Chart(ctx, {
-            type: 'bar',
+            type: 'line',
             data: {
                 labels: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
                 datasets: [{
-                    label: 'Frequency Distribution',
+                    label: 'Probability Density',
                     data: [0,0,0,0,0,0,0,0,0,0],
-                    backgroundColor: '#1e3a8a',
-                    borderRadius: 4
+                    borderColor: '#10b981',
+                    backgroundColor: gradient,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fbbf24',
+                    pointBorderColor: '#09090b',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    fill: true,
+                    tension: 0.4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(5,5,7,0.9)',
+                        titleColor: '#fbbf24',
+                        bodyColor: '#f4f4f5',
+                        borderColor: '#27272a',
+                        borderWidth: 1
+                    }
+                },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                    x: { grid: { display: false } }
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#71717a' } },
+                    x: { grid: { display: false }, ticks: { color: '#71717a' } }
                 }
             }
         });
 
-        // --- 2. Logic Generate ---
+        // --- 3. Logic Generate ---
         function generatePrediction() {
             const format = document.getElementById('format').value;
             const outputDiv = document.getElementById('numbers-output');
@@ -359,7 +515,7 @@
                 outputDiv.innerHTML = "";
                 
                 if (format === 'bbfs') {
-                    label.innerText = "Multi-Digit Matrix Result:";
+                    label.innerText = "Multi-Digit Matrix:";
                     let bbfsDigits = new Set();
                     while(bbfsDigits.size < 6) bbfsDigits.add(Math.floor(Math.random() * 10).toString());
                     let bbfsArray = Array.from(bbfsDigits).sort();
@@ -382,11 +538,12 @@
                         const box = document.createElement('div');
                         box.className = `number-box ${isTwin ? 'twin' : ''}`;
                         box.textContent = numStr;
+                        // Delay animasi pop-in
+                        box.style.animationDelay = `${i * 0.1}s`;
                         outputDiv.appendChild(box);
                     }
                 }
 
-                // Update UI & Chart Data Biar Keliatan Lagi Ngitung
                 btn.disabled = false;
                 btnText.innerText = "RUN SIMULATION";
                 updateMetrics();
@@ -395,7 +552,7 @@
             }, 1500); 
         }
 
-        // --- 3. Update Metrics ---
+        // --- 4. Update Metrics ---
         function updateMetrics() {
             const conf = (Math.random() * (98 - 80) + 80).toFixed(2);
             const varian = (Math.random() * (5 - 1) + 1).toFixed(2);
@@ -407,22 +564,21 @@
             document.getElementById('var-bar').style.width = (varian * 10) + "%";
         }
 
-        // --- 4. Update Chart ---
+        // --- 5. Update Chart ---
         function updateChart() {
             let newData = [];
             for(let i=0; i<10; i++) {
-                newData.push(Math.floor(Math.random() * 100)); // Angka acak buat frekuensi
+                newData.push(Math.floor(Math.random() * 100));
             }
             statChart.data.datasets[0].data = newData;
             statChart.update();
         }
 
-        // --- 5. Clock ---
+        // --- 6. Clock ---
         function updateClock() { document.getElementById('clock').innerText = new Date().toLocaleTimeString(); }
         setInterval(updateClock, 1000);
         updateClock();
         
-        // Init random chart data
         updateChart();
         updateMetrics();
 
